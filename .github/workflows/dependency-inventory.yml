@@ -1,0 +1,59 @@
+# Scheduled dependency inventory with GitHub Actions (proof of concept).
+#
+# Proves the mechanism: a scheduled run, one Markdown file per repo, and a PR
+# raised only when something changed, with the PR diff as the comparison with
+# the previous run.
+#
+# The "monitored repos" are folders under monitored/ (sample data), so no read
+# token is needed, and the report lives in this repo (report/), so the built-in
+# GITHUB_TOKEN can raise the PR. No secrets at all.
+# A real setup would clone the monitored repos here instead, with a read credential.
+
+name: Dependency inventory
+
+on:
+  schedule:
+    - cron: "0 7 1 * *"   # 07:00 UTC on the 1st of each month
+  workflow_dispatch: {}    # run on demand
+
+permissions:
+  contents: write          # push the report branch
+  pull-requests: write     # open the PR
+
+jobs:
+  inventory:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Check out (full history, for last-changed dates)
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+
+      - name: Set up Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.14"
+
+      - name: Extract versions and build the report (fails loudly if a repo yields nothing)
+        run: |
+          out="$RUNNER_TEMP/extract"
+          mkdir -p "$out"
+          args=""
+          for dir in monitored/*/; do
+            name=$(basename "$dir")
+            python3 scripts/inventory_extract.py "$dir" -o "$out/${name}.json"
+            args="$args ${name}=$out/${name}.json"
+          done
+          python3 scripts/report_to_markdown.py $args --out-dir report
+
+      - name: Raise a PR if anything changed
+        uses: peter-evans/create-pull-request@271a8d0340265f705b14b6d32b9829c1cb33d45e # v7.0.8 (confirm latest)
+        with:
+          add-paths: report/**
+          branch: inventory/monthly
+          delete-branch: true
+          commit-message: "Dependency inventory"
+          title: "Dependency inventory"
+          body: |
+            Automated inventory of pinned versions.
+            Review the diff for version changes, new drift and unpinned items.

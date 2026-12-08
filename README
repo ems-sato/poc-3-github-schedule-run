@@ -1,0 +1,12 @@
+# Dependency inventory: proof of concept
+
+A scheduled workflow build a report of pinned versions, runtimes, GitHub Actions,
+Docker images, Terraform and on) and raises a PR only when something changed.
+The PR diff shows what moved since the last run.
+
+-`script/`: the extractor and the report script (`--out-dir`: one file per repo plus an index)
+-`monitored/`: two sample "repos" standing in for real one
+-`report/`: written by the workflow through a PR. Don't edit it manually.
+-`.github/workflows/dependency-inventory.yml`: monthly, or run manually
+
+No secrets: the built-in `GITHUB_TOKEN` raises the PR.

@@ -1,0 +1,11 @@
+services:
+  redis:
+    image: redis:8.2.2
+  cir:
+    image: "registry.example.com/team/api"
+  local:
+    image: localhost:5000/app:dev
+  pinned:
+    image: python:3.14@sha256:abc123
+  validator:
+    image: registry.example.com/team/worker:${TAG}
