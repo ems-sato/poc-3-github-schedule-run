@@ -23,7 +23,7 @@ Do not edit by hand: this file is overwritten by the monthly job.
 | poetry | (none) | .github/workflows/ci.yml#L16 | 2026-12-08 | github-actions | Unpinned |
 | poetry | 2.4.2 | Dockerfile#L2 | 2026-12-08 | dockerfile | Drift |
 | poetry | 2.4.2 | environment.yml#L7 | 2026-12-08 | conda | Drift |
-| python | 3.14.6 | .python-version#L1 | 2026-12-08 | pyenv | Drift |
+| python | 3.14.7 | .python-version#L1 | 2026-12-08 | pyenv | Drift |
 | python | 3.14-slim-bookworm | Dockerfile#L1 | 2026-12-08 | dockerfile | Drift |
 | python | 3.14-slim-trixie | Dockerfile#L9 | 2026-12-08 | dockerfile | Drift |
 | python | 3.14 | docker-compose.yml#L9 | 2026-12-08 | docker-compose | Drift |
